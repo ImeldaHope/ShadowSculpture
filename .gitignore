@@ -1,0 +1,11 @@
+.DS_Store
+*.blend1
+__pycache__/
+source/*.blend
+source/*.npz
+source/masks.png
+source/stills/
+source/final/
+source/graded/
+source/*.wav
+source/*.mp4
