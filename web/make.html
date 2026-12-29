@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hide two pictures in junk</title>
+<meta name="claude:search" content="A tool that turns any two pictures into a 3D shadow sculpture. Upload two images and it builds one floating pile of scrap metal that casts the first picture from one side and the second from the other. Drag the light to find both. Works in the browser; pictures stay on the device.">
+<meta name="description" content="Upload two pictures. Get one floating pile of junk that casts both as shadows.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#120b07">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23120b07'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23ffd9a0'/%3E%3Cpath d='M8 13h13l4 4v4H8z' fill='%23120b07'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--ink:#fff1dc;--dim:#d3b998;--lamp:#ffcf8a;--line:#8a6a49}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:#120b07;color:var(--ink);font:17px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif}
+body.playing{overflow:hidden;overscroll-behavior:none}
+h1{margin:0 auto;max-width:16em;font:400 clamp(36px,9.6vw,54px)/1.02 "DIN Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;text-wrap:balance}
+p{margin:0}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;pointer-events:none;transition:opacity .9s}
+#c.on{opacity:1;pointer-events:auto}
+#c.drag{cursor:grabbing}
+
+#setup{position:relative;max-width:760px;margin:0 auto;padding:26px 18px 32px;text-align:center}
+#setup .lead{margin:10px auto 0;max-width:34em;color:var(--dim);text-wrap:balance}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 14px}
+.slot{min-width:0;border-radius:18px;padding:4px}
+.slot.over{outline:2px dashed var(--lamp)}
+.slot label{display:block;cursor:pointer;border-radius:18px}
+.slot canvas{display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:1;margin-bottom:-12%}
+.pick{display:inline-block;min-height:44px;padding:9px 14px;color:var(--lamp);font-weight:600}
+.slot input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.slot input[type=file]:focus-visible+label{outline:2px solid var(--lamp);outline-offset:2px}
+.tune{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;max-width:300px;margin:0 auto}
+.tune label{font-size:15px;color:var(--dim);grid-column:1/-1;margin-bottom:-10px;cursor:default}
+.note{min-height:0;color:var(--dim);font-size:15px;max-width:300px;margin:0 auto}
+#tips{color:var(--dim);min-height:1.45em;margin:0 auto 14px;max-width:38em}
+#build{min-width:min(320px,100%);min-height:54px;padding:0 28px;border:0;border-radius:27px;background:var(--lamp);color:#23130a;font:inherit;font-size:20px;font-weight:600;cursor:pointer}
+#build:disabled{background:#4a3826;color:#d3b998;cursor:default}
+#build:not(:disabled):hover{background:#ffdca8}
+.quiet{font:inherit;color:var(--dim);background:none;border:0;min-height:44px;padding:0 14px;cursor:pointer;border-radius:22px}
+.quiet:hover{color:var(--ink)}
+.privacy{color:var(--dim);font-size:15px;margin-top:6px}
+
+#play header{position:fixed;top:0;left:0;right:0;padding:22px 20px 0;text-align:center;pointer-events:none}
+#say{margin:8px auto 0;color:var(--dim);min-height:1.45em}
+#play footer{position:fixed;left:0;right:0;bottom:0;padding:0 18px 18px;display:grid;justify-items:center;gap:4px;pointer-events:none}
+.bar{width:min(560px,100%);display:grid;grid-template-columns:74px minmax(0,1fr) 74px;align-items:center;gap:8px;pointer-events:auto}
+.bar span{color:var(--dim);text-align:center}
+.bar span.got{color:var(--lamp);font-weight:600}
+.acts{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:grab}
+#lamp{touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10.5px;border-radius:50%;background:var(--lamp);border:0}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--lamp);border:0}
+#lamp::-webkit-slider-thumb{width:30px;height:30px;margin-top:-13.5px}
+#lamp::-moz-range-thumb{width:30px;height:30px}
+input[type=range]:focus-visible,button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px;border-radius:27px}
+@media(max-height:480px){#play header{padding-top:10px}#play h1{font-size:28px}#say{margin-top:2px}#play footer{padding-bottom:4px;gap:0}}
+@media(prefers-reduced-motion:reduce){#c{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A floating pile of scrap metal in a plaster room, with a lamp casting its shadow on the wall"></canvas>
+<main id="setup">
+<h1>Hide two pictures in a pile of junk</h1>
+<p class="lead">Pick any two. You get one floating pile of scrap that casts the first from one side and the second from the other.</p>
+<div class="slots">
+<div class="slot" id="slot1">
+<input type="file" id="f1" accept="image/*"><label for="f1"><canvas width="560" height="560" aria-hidden="true"></canvas><span class="pick">Choose first picture</span></label>
+<div class="tune" hidden><label for="l1">How much to keep</label><input type="range" id="l1" min="-1" max="1" step="0.02" value="0"><button type="button" class="quiet flip">Swap</button></div>
+<p class="note" role="status"></p>
+</div>
+<div class="slot" id="slot2">
+<input type="file" id="f2" accept="image/*"><label for="f2"><canvas width="560" height="560" aria-hidden="true"></canvas><span class="pick">Choose second picture</span></label>
+<div class="tune" hidden><label for="l2">How much to keep</label><input type="range" id="l2" min="-1" max="1" step="0.02" value="0"><button type="button" class="quiet flip">Swap</button></div>
+<p class="note" role="status"></p>
+</div>
+</div>
+<p id="tips" role="status">Clear shapes on a plain background work best: logos, animals, buildings, words.</p>
+<button id="build" type="button" disabled>Build the pile</button>
+<div><button id="example" type="button" class="quiet">Try it with KICC and an elephant</button></div>
+<p class="privacy">Your pictures stay on this device.</p>
+</main>
+<section id="play" hidden>
+<header><h1>Your pile is hiding two pictures</h1><p id="say" role="status"></p></header>
+<footer>
+<div class="bar"><span id="a">?</span><input id="lamp" type="range" min="0" max="1000" value="500" aria-label="Lamp position"><span id="b">?</span></div>
+<div class="acts"><button id="save" type="button" class="quiet">Save picture</button><button id="back" type="button" class="quiet">Change pictures</button></div>
+</footer>
+</section>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="make.js"></script>
+</body>
+</html>

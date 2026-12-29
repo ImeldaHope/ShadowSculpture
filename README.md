@@ -24,7 +24,7 @@ The acacia matters. A giraffe alone is so thin that the pile itself starts to lo
 - `shadow-sculpture.blend`: the full animated scene (made with Blender 5.2)
 - `video/`: the finished film, 1080x1920
 - `source/`: the scripts that made it, numbered in the order they run
-- `web/`: the interactive version, where you drag the light yourself. Plain HTML and Three.js, no build step
+- `web/`: the interactive version, where you drag the light yourself, and `make.html`, where you add your own two pictures. Plain HTML and Three.js, no build step
 
 ## Run it yourself
 
@@ -55,6 +55,18 @@ python3 -m http.server 8000 --directory web
 ```bash
 blender -b look.blend -P 7_export_web.py -- "$PWD/../web"
 ```
+
+## Make your own
+
+`web/make.html` builds a pile from any two pictures. Start the same local server and open http://localhost:8000/make.html, choose two pictures, press "Build the pile" and drag the light.
+
+Everything happens in the browser, so the pictures never leave the device and no server or Blender is needed. `web/pile.js` does the work:
+
+1. Each picture becomes a solid black shape, scaled to a shared height.
+2. Scrap pieces are placed at random and kept only if they stay inside both shapes.
+3. Small shards, cut to fit, close what is left. In tests at least 99% of each shadow was filled.
+
+Clear shapes on a plain background work best: logos, animals, buildings, words. Two pictures of similar width give the best pair. If one has a gap, such as the dot on an "i", a thin strut joins the parts.
 
 Three.js is included under its own MIT license, in `web/vendor/`.
 
