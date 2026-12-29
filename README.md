@@ -4,6 +4,8 @@
 
 One floating pile of junk, two hidden shadows. Light it from one side and it casts a Nairobi matatu. Swing the light and the same pile casts giraffes under an acacia.
 
+**[Watch the film](video/shadow-sculpture.mp4)** (10 seconds, vertical, with sound)
+
 ## How it works
 
 1. Two silhouettes are drawn as black and white masks.
@@ -20,6 +22,7 @@ The acacia matters. A giraffe alone is so thin that the pile itself starts to lo
 ## Files
 
 - `shadow-sculpture.blend`: the full animated scene (made with Blender 5.2)
+- `video/`: the finished film, 1080x1920
 - `source/`: the scripts that made it, numbered in the order they run
 - `web/`: the interactive version, where you drag the light yourself. Plain HTML and Three.js, no build step
 
